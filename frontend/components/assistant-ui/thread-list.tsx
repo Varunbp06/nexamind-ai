@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { useI18n } from '@/app/providers/i18n';
 import { useTenantFetch } from '@/hooks/use-tenant-fetch';
 import { formatFriendlyTime } from '@/lib/time-format';
+import { isDemoSessionActive } from '@/lib/demo-auth';
 
 /**
  * Provide a map of {remoteThreadId -> created_at} to children.
@@ -27,6 +28,15 @@ function ThreadTimestampProvider({ children }: { children: React.ReactNode }) {
   const [map, setMap] = useState<ThreadTimestampMap>({});
 
   const refresh = useCallback(async () => {
+    // Demo sessions and the auth screens have no backend thread list, so do
+    // not fire an unauthenticated request there.
+    if (
+      typeof window !== 'undefined' &&
+      (isDemoSessionActive() || /^\/(login|signup)/.test(window.location.pathname))
+    ) {
+      setMap({});
+      return;
+    }
     try {
       const res = await tenantFetch(`/api/threads`);
       if (!res.ok) return;
