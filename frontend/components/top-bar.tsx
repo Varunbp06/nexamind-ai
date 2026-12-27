@@ -139,8 +139,13 @@ export function TopBar() {
     };
   }, [demoSession]);
 
-  // Recent activity for notifications
+  // Recent activity for notifications. Demo sessions have no backend
+  // threads, so skip the request instead of collecting a 401.
   useEffect(() => {
+    if (demoSession) {
+      setNotifThreads([]);
+      return;
+    }
     fetch('/api/threads')
       .then((r) => r.json())
       .then((j) => {
@@ -148,7 +153,7 @@ export function TopBar() {
         setNotifThreads(items.slice(0, 4));
       })
       .catch(() => {});
-  }, []);
+  }, [demoSession]);
 
   // Global ⌘K / Ctrl+K focuses search
   useEffect(() => {

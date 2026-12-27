@@ -211,6 +211,21 @@ export function getDemoFixtureResponse(
       return json(page(SAMPLE_MCPS));
     case '/api/config/llms':
       return json(page(SAMPLE_LLMS));
+    case '/api/config/llms/groups':
+      return json({
+        code: 200,
+        data: {
+          groups: [
+            {
+              id: 'sample',
+              label: 'Sample · Demo models',
+              models: [{ id: 'sample-llm', model_id: 'sample-chat-model' }],
+            },
+          ],
+        },
+      });
+    case '/api/threads':
+      return json({ data: [] });
     case '/api/config/embeddings':
       return json(page(SAMPLE_EMBEDDINGS));
     case '/api/config/rerankers':
