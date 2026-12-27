@@ -143,7 +143,13 @@ export function TopBar() {
   // Recent activity for notifications. Demo sessions have no backend
   // threads, so skip the request instead of collecting a 401.
   useEffect(() => {
-    if (demoSession || isDemoSessionActive()) {
+    // No backend session exists on the auth screens or in a demo session.
+    if (
+      demoSession ||
+      isDemoSessionActive() ||
+      pathname.startsWith('/login') ||
+      pathname.startsWith('/signup')
+    ) {
       setNotifThreads([]);
       return;
     }
@@ -154,7 +160,7 @@ export function TopBar() {
         setNotifThreads(items.slice(0, 4));
       })
       .catch(() => {});
-  }, [demoSession]);
+  }, [demoSession, pathname]);
 
   // Global ⌘K / Ctrl+K focuses search
   useEffect(() => {
