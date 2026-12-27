@@ -482,6 +482,11 @@ export const translations: I18nConfig = {
 
     // Apps
     apps: {
+      colName: '应用名称与 ID',
+      colModel: '模型',
+      colKbs: '关联知识库',
+      colStatus: '状态',
+      colEdited: '最后编辑',
       cancel: '取消',
       baseModel: '基模型选择',
       appIdTip: '包含大小写字母、数字和下划线,必须字母开头,3-64个字符。',
@@ -1854,6 +1859,11 @@ export const translations: I18nConfig = {
     apps: {
       title: 'App Settings',
       subtitle: 'Apps can configure Knowledgebase, web search, and MCP tools for the base model.',
+      colName: 'App Name & ID',
+      colModel: 'Model',
+      colKbs: 'Linked KBs',
+      colStatus: 'Status',
+      colEdited: 'Last Edited',
       create: 'Create App',
       delete: 'Delete App',
       edit: 'Edit App',
