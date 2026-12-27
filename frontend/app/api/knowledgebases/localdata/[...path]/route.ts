@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readFile, stat } from 'fs/promises';
 import { resolve, normalize } from 'path';
+import { requirePrincipal } from '@/app/api/require-principal';
 
 // In Next.js, process.cwd() is the project root (/root/NexaMind)
 // In production, it might be at /app/localdata (symbolic link)
@@ -14,6 +15,9 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
 ) {
+  const gate = await requirePrincipal(request);
+  if (gate.response) return gate.response;
+
   try {
     // Extract path from params
     // For [...path], params.path is an array of path segments
@@ -31,7 +35,6 @@ export async function GET(
 
     // Resolve full file path
     const fullPath = resolve(LOCALDATA_BASE, normalizedPath);
-    console.log('fullPath', fullPath);
 
     // Security: Ensure the resolved path is within LOCALDATA_BASE
     if (!fullPath.startsWith(resolve(LOCALDATA_BASE))) {
@@ -74,7 +77,7 @@ export async function GET(
       status: 200,
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'private, max-age=300',
       },
     });
   } catch (error) {
