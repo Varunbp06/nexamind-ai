@@ -506,7 +506,12 @@ function createDatabaseAdapter(tenantFetch: (input: RequestInfo | URL, init?: Re
   // thread adapter — thread CRUD stays in-memory, the empty list is shown, and
   // only the model call goes to the server (/api/chat/demo). Real sessions are
   // unaffected.
-  if (typeof window !== 'undefined' && isDemoSessionActive()) {
+  // The auth screens also have no backend session, so use the local adapter
+  // there too instead of firing an unauthenticated /api/threads request.
+  const localOnly =
+    typeof window !== 'undefined' &&
+    (isDemoSessionActive() || /^\/(login|signup)/.test(window.location.pathname));
+  if (localOnly) {
     return {
       async list() {
         return { threads: [] };
