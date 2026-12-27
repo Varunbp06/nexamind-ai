@@ -19,6 +19,55 @@ const DEMO_REPLY =
   'evaluation tooling from the rail on the left.\n\n' +
   'Send another message to see the demo flow repeat end to end.';
 
+/**
+ * Simulated answers for the sample knowledge base (NXM-08 / NXM-11).
+ * These use the fictional Sample documents only and are always disclosed as
+ * simulated — they never claim a model or the real backend answered.
+ */
+function sampleAnswerFor(payload?: string): string | null {
+  if (!payload) return null;
+  let text = '';
+  try {
+    const body = JSON.parse(payload) as {
+      messages?: { role?: string; content?: unknown }[];
+    };
+    const messages = Array.isArray(body.messages) ? body.messages : [];
+    const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+    const content = lastUser?.content;
+    if (typeof content === 'string') {
+      text = content;
+    } else if (Array.isArray(content)) {
+      text = content
+        .map((part) =>
+          part && typeof part === 'object' && 'text' in part
+            ? String((part as { text?: unknown }).text ?? '')
+            : '',
+        )
+        .join(' ');
+    }
+  } catch {
+    return null;
+  }
+  const q = text.toLowerCase();
+  if (/(carry|carrying|carried|unused|annual leave|结转|年假)/.test(q)) {
+    return (
+      '**Sample answer (simulated).** From the sample document *Leave Policy ' +
+      '2026*: up to 5 unused annual-leave days can be carried into the next ' +
+      'calendar year and must be used by 31 March. This is sample data for ' +
+      'the demo workspace; no model or backend was contacted.'
+    );
+  }
+  if (/(sick|病假)/.test(q)) {
+    return (
+      '**Sample answer (simulated).** From the sample document *Leave Policy ' +
+      '2026*: employees get 10 paid sick-leave days per calendar year. A ' +
+      "medical note is required for absences longer than 3 days. This is " +
+      'sample data for the demo workspace; no model or backend was contacted.'
+    );
+  }
+  return null;
+}
+
 function sleep(ms: number, signal?: AbortSignal) {
   return new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, ms);
@@ -79,8 +128,12 @@ export async function fetchDemoChatResponse(
  * Returns a streaming `Response` shaped like the real SSE chat endpoint when
  * a demo session is active, or null when real backend calls should proceed.
  */
-export function buildDemoChatResponse(signal?: AbortSignal): Response | null {
+export function buildDemoChatResponse(
+  signal?: AbortSignal,
+  payload?: string,
+): Response | null {
   if (typeof window === 'undefined' || !isDemoSessionActive()) return null;
+  const reply = sampleAnswerFor(payload) ?? DEMO_REPLY;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
@@ -93,7 +146,7 @@ export function buildDemoChatResponse(signal?: AbortSignal): Response | null {
       await sleep(450, signal);
 
       // Split keeping whitespace so words stream in naturally.
-      const parts = DEMO_REPLY.split(/(?<=\s)/);
+      const parts = reply.split(/(?<=\s)/);
       for (const part of parts) {
         if (signal?.aborted) {
           controller.close();

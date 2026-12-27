@@ -946,8 +946,8 @@ export const translations: I18nConfig = {
         mcpLoadFailed: 'MCP加载失败',
         kbLoadFailed: '知识库加载失败',
         // Suggestions
-        suggestion1: '帮我规划下个月从杭州去上海旅游的一日游攻略和交通规划，两大一小，考虑天气情况。',
-        suggestion2: '杭州有什么好玩的景点？',
+        suggestion1: '年假政策对未休完的年假结转有什么规定？',
+        suggestion2: '员工每年有几天带薪病假？',
       },
       // Attachment UI
       attachment: {
@@ -1215,7 +1215,7 @@ export const translations: I18nConfig = {
         enable: '启用安全护栏',
         rules: '规则配置',
         blockedWords: '屏蔽词',
-        aliyunGuardrailTitle: '阿里云AI安全护栏配置',
+        aliyunGuardrailTitle: '内容安全护栏配置',
         openUrl: '开通地址',
         selectRegion: '选择服务地域',
         selectRegionPlaceholder: '请选择地域',
@@ -2317,8 +2317,8 @@ export const translations: I18nConfig = {
         mcpLoadFailed: 'MCP loading failed',
         kbLoadFailed: 'Knowledgebase loading failed',
         // Suggestions
-        suggestion1: 'Help me plan a one-day trip from Hangzhou to Shanghai next month for two adults and one child, considering weather conditions.',
-        suggestion2: 'What are some fun attractions in Hangzhou?',
+        suggestion1: 'What does the leave policy say about carrying over unused annual leave?',
+        suggestion2: 'How many paid sick-leave days do employees get each year?',
       },
       // Attachment UI
       attachment: {
@@ -2586,7 +2586,7 @@ export const translations: I18nConfig = {
         enable: 'Enable Guardrail',
         rules: 'Rule Configuration',
         blockedWords: 'Blocked Words',
-        aliyunGuardrailTitle: 'Aliyun AI Guardrail Configuration',
+        aliyunGuardrailTitle: 'Content Safety Guardrail Configuration',
         openUrl: 'Activate Service',
         selectRegion: 'Select Service Region',
         selectRegionPlaceholder: 'Select region',

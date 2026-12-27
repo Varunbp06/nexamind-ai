@@ -221,10 +221,10 @@ export function TopBar() {
         </span>
         {demoSession && (
           <span
-            title="Frontend demo mode — no live backend"
+            title="Frontend demo mode — no live backend. Workspace lists show Sample data only."
             className="ml-1 shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary"
           >
-            Demo mode
+            Demo · Sample data
           </span>
         )}
         <div

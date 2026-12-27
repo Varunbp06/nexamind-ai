@@ -214,7 +214,7 @@ export class MyModelAdapter implements ChatModelAdapter {
     const demoResponse = await fetchDemoChatResponse(payload, headers, abortSignal);
     const result =
       demoResponse ??
-      buildDemoChatResponse(abortSignal) ??
+      buildDemoChatResponse(abortSignal, payload) ??
       (await fetchFn(this.options.api, {
         method: 'POST',
         headers,
