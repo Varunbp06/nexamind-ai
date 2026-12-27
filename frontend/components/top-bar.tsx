@@ -28,6 +28,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { ThreadList } from '@/components/assistant-ui/thread-list';
+import { isDemoSessionActive } from '@/lib/demo-auth';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { HEADER_SLOT_ID } from '@/components/header-portal';
 import { useDemoSession } from '@/app/providers/demo-session';
@@ -142,7 +143,7 @@ export function TopBar() {
   // Recent activity for notifications. Demo sessions have no backend
   // threads, so skip the request instead of collecting a 401.
   useEffect(() => {
-    if (demoSession) {
+    if (demoSession || isDemoSessionActive()) {
       setNotifThreads([]);
       return;
     }
