@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     if (!body.model || /app-|^chatbot$/i.test(String(body.model))) {
       body.model = process.env.LLM_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b';
     }
-    const messages = Array.isArray(body.messages) ? body.messages.slice(0, MAX_MESSAGES) : [];
+    const messages = Array.isArray(body.messages) ? body.messages.slice(-MAX_MESSAGES) : [];
     const requestedTokens =
       typeof body.max_tokens === 'number' ? Math.floor(body.max_tokens) : NaN;
     const payload = {
@@ -99,6 +99,9 @@ export async function POST(request: NextRequest) {
   headers.delete('host');
   headers.delete('connection');
   headers.delete('content-length');
+  headers.delete('cookie');
+  // Same rule as proxyRequest: the tenant comes from the session, never the caller.
+  headers.set('X-TENANT-ID', gate.principal!.tenantId);
 
   const internalToken = process.env.INTERNAL_API_TOKEN;
   if (internalToken) {

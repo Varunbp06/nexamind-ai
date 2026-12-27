@@ -275,6 +275,9 @@ export class MyModelAdapter implements ChatModelAdapter {
           }
 
           const delta = chunk.choices?.[0]?.delta;
+          // OpenAI-compatible providers send `role` only on the first delta of a
+          // message, so a missing role means "same speaker as before".
+          const isAssistantDelta = !delta?.role || delta.role === 'assistant';
 
           // Capture token usage from chunk (usually in the last chunk)
           if (chunk.usage) {
@@ -290,7 +293,7 @@ export class MyModelAdapter implements ChatModelAdapter {
             reasoning_content = "";
           }
 
-          if (delta?.role === "assistant" && delta?.reasoning_content) {
+          if (isAssistantDelta && delta?.reasoning_content) {
             reasoning_content += delta.reasoning_content;
             if (eventQueue.length === 0 || eventQueue[eventQueue.length - 1].type !== "reasoning") {
               eventQueue.push({
@@ -303,7 +306,7 @@ export class MyModelAdapter implements ChatModelAdapter {
             }
           }
 
-          if (delta?.role === 'assistant' && delta?.content) {
+          if (isAssistantDelta && delta?.content) {
             if (chunk.safety_violation) {
               content = delta.content
             }

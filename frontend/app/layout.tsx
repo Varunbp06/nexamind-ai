@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nexamind-ai.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://nexamindai.vercel.app'),
   title: {
     default: 'NexaMind AI — Agentic RAG Workspace',
     template: '%s · NexaMind AI',

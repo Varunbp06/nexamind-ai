@@ -203,6 +203,7 @@ export const translations: I18nConfig = {
 
     // Knowledgebase
     knowledgebase: {
+      subtitle: '已索引的文档库。',
       title: '知识库',
       score: '分数',
       startQuery: '开始查询',
@@ -1572,6 +1573,7 @@ export const translations: I18nConfig = {
 
     // Knowledgebase
     knowledgebase: {
+      subtitle: 'Indexed document collections your apps can search.',
       title: 'Knowledgebase',
       score: 'Score',
       startQuery: 'Search',
