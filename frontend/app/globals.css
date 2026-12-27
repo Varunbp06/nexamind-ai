@@ -178,7 +178,7 @@ samp {
   --popover: #1e2023;
   --popover-foreground: #e2e2e6;
   /* Primary actions = Engineering Blue (primary-container) */
-  --primary: #0ea5e9;
+  --primary: #0369A1;
   --primary-foreground: #ffffff;
   /* Secondary buttons are ghost/dark per brand guide */
   --secondary: #282a2d;
@@ -213,7 +213,7 @@ samp {
   --card-foreground: #e2e2e6;
   --popover: #1e2023;
   --popover-foreground: #e2e2e6;
-  --primary: #0ea5e9;
+  --primary: #0369A1;
   --primary-foreground: #ffffff;
   --secondary: #282a2d;
   --secondary-foreground: #e2e2e6;
