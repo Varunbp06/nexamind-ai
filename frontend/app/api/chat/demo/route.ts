@@ -32,6 +32,19 @@ const DEFAULT_MODEL = process.env.LLM_MODEL || 'nvidia/nemotron-3.5-lightning-30
 // Hard cap for demo traffic so an idle demo cannot burn unbounded tokens.
 const MAX_TOKENS_CAP = 1024;
 const MAX_MESSAGES = 60;
+const MAX_BODY_BYTES = 128 * 1024;
+const MAX_MESSAGE_CHARS = 8000;
+const UPSTREAM_TIMEOUT_MS = 55_000;
+
+// Only these models may be billed to the server-held key by anonymous visitors.
+const ALLOWED_MODELS = new Set(
+  (process.env.DEMO_ALLOWED_MODELS || DEFAULT_MODEL).split(',').map((m) => m.trim()).filter(Boolean),
+);
+
+// Server-owned prompt. A caller-supplied `system` field is ignored on this route.
+const DEMO_SYSTEM_PROMPT =
+  'You are the NexaMind AI demo assistant. This demo has no knowledge base connected, ' +
+  'so say that when asked about private documents, and never invent sources or citations.';
 
 /**
  * Normalize an assistant-ui / OpenAI message `content` into a plain string.
@@ -95,24 +108,27 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: { messages?: unknown; system?: unknown; model?: unknown };
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
+  }
+
+  let body: { messages?: unknown; model?: unknown };
   try {
-    body = await request.json();
+    body = JSON.parse(raw);
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
   const rawMessages = Array.isArray(body.messages) ? body.messages : [];
-  const messages = rawMessages.slice(0, MAX_MESSAGES).map((m: any) => ({
+  const messages = rawMessages.slice(-MAX_MESSAGES).map((m: any) => ({
     role: m?.role === 'assistant' || m?.role === 'user' ? m.role : 'user',
-    content: extractAssistantContent(m?.content),
+    content: extractAssistantContent(m?.content).slice(0, MAX_MESSAGE_CHARS),
   }));
-  if (typeof body.system === 'string' && body.system.trim()) {
-    messages.unshift({ role: 'system', content: body.system.trim() });
-  }
+  messages.unshift({ role: 'system', content: DEMO_SYSTEM_PROMPT });
 
   const model =
-    typeof body.model === 'string' && body.model && !/^app-|^chatbot$/i.test(body.model)
+    typeof body.model === 'string' && ALLOWED_MODELS.has(body.model)
       ? body.model
       : DEFAULT_MODEL;
 
@@ -132,12 +148,13 @@ export async function POST(request: NextRequest) {
         Authorization: `Bearer ${process.env.LLM_API_KEY}`,
       },
       body: JSON.stringify(payload),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
     });
 
     if (!upstream.ok || !upstream.body) {
-      const detail = await upstream.text().catch(() => '');
+      console.error('demo chat upstream rejected request', upstream.status);
       return NextResponse.json(
-        { error: 'LLM upstream error', status: upstream.status, detail },
+        { error: 'LLM upstream error', status: upstream.status },
         { status: 502 },
       );
     }
