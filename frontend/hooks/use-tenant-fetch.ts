@@ -3,6 +3,7 @@
 import { useTenant } from '@/app/providers/tenant';
 import { createTenantFetch, getTenantHeaders, mergeWithTenantHeaders } from '@/lib/tenant-fetch';
 import { i18n } from '@/lib/i18n';
+import { getDemoFixtureResponse } from '@/lib/demo-fixtures';
 import { useCallback, useMemo, useRef } from 'react';
 
 /**
@@ -53,7 +54,10 @@ export function useTenantFetch() {
       const headers = new Headers(init?.headers);
       headers.set('X-TENANT-ID', stateRef.current.tenantId);
       headers.set('Accept-Language', stateRef.current.locale);
-      
+
+      const fixture = getDemoFixtureResponse(input, init);
+      if (fixture) return fixture;
+
       return fetch(input, {
         ...init,
         headers,

@@ -4,6 +4,7 @@
  */
 
 import { i18n, Language } from './i18n';
+import { getDemoFixtureResponse } from './demo-fixtures';
 
 /**
  * Create fetch function with workspace ID and locale headers
@@ -19,7 +20,10 @@ export function createTenantFetch(tenantId: string, locale?: Language) {
     // Add Accept-Language header with current locale
     const currentLocale = locale || i18n.getLanguage();
     headers.set('Accept-Language', currentLocale);
-    
+
+    const fixture = getDemoFixtureResponse(input, init);
+    if (fixture) return fixture;
+
     return fetch(input, {
       ...init,
       headers,
